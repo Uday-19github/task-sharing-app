@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task Performer Dashboard</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      margin: 20px;
+      background: #f9fafb;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      color: #333;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2563eb;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .profile-container, .tasks-container {
+      background: #fff;
+      padding: 24px 28px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 24px;
+      transition: box-shadow 0.3s ease;
+    }
+    .profile-container:hover, .tasks-container:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .profile-item {
+      margin: 12px 0;
+      font-size: 18px;
+      line-height: 1.4;
+    }
+    .task-item {
+      border: 1px solid #e5e7eb;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      background-color: #fff;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      transition: box-shadow 0.3s ease;
+    }
+    .task-item:hover {
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .task-buttons {
+      margin-top: 12px;
+    }
+    button {
+      padding: 8px 16px;
+      margin-right: 12px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.3s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+    button:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+    .accept-btn {
+      background-color: #22c55e;
+      color: white;
+      box-shadow: 0 2px 6px rgba(34,197,94,0.5);
+    }
+    .accept-btn:hover {
+      background-color: #16a34a;
+      box-shadow: 0 4px 12px rgba(22,163,74,0.6);
+    }
+    .decline-btn {
+      background-color: #ef4444;
+      color: white;
+      box-shadow: 0 2px 6px rgba(239,68,68,0.5);
+    }
+    .decline-btn:hover {
+      background-color: #b91c1c;
+      box-shadow: 0 4px 12px rgba(185,28,28,0.6);
+    }
+    #logoutBtn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      cursor: pointer;
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(37,99,235,0.6);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+    #logoutBtn:hover {
+      background-color: #1e40af;
+      box-shadow: 0 6px 16px rgba(30,64,175,0.7);
+    }
+    #logoutBtn:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 3px;
+    }
+    /* Icons for buttons */
+    .accept-btn::before {
+      content: "✔️";
+      font-size: 16px;
+      line-height: 1;
+    }
+    .decline-btn::before {
+      content: "❌";
+      font-size: 16px;
+      line-height: 1;
+    }
+    /* Responsive adjustments */
+    @media (max-width: 480px) {
+      body {
+        margin: 12px;
+        max-width: 100%;
+      }
+      .profile-container, .tasks-container {
+        padding: 16px 20px;
+        margin-bottom: 20px;
+      }
+      button {
+        font-size: 14px;
+        padding: 8px 12px;
+        margin-right: 8px;
+      }
+      #logoutBtn {
+        font-size: 16px;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Task Performer Dashboard</h1>
+  <div class="profile-container" aria-label="Profile Information">
+    <h2>Your Profile</h2>
+    <div class="profile-item"><strong>Name:</strong> <span id="userName"></span></div>
+    <div class="profile-item"><strong>Phone:</strong> <span id="userPhone"></span></div>
+  </div>
+
+  <div class="tasks-container" aria-label="Client Tasks">
+    <h2>Available Tasks</h2>
+    <div id="tasksList">
+      <!-- Tasks will be loaded here -->
+    </div>
+  </div>
+
+  <div class="tasks-container" aria-label="Accepted Tasks">
+    <h2>Tasks Accepted</h2>
+    <div id="acceptedTasksList">
+      <!-- Accepted tasks will be loaded here -->
+    </div>
+  </div>
+
+  <button id="logoutBtn">Logout</button>
+
+  <script>
+    // Load user profile from localStorage
+    const userData = localStorage.getItem('taskPerformerUser');
+    if (!userData) {
+      alert('You must be logged in as a task performer to view this page.');
+      window.location.href = 'login.html';
+    } else {
+      const user = JSON.parse(userData);
+      document.getElementById('userName').textContent = user.name || '';
+      document.getElementById('userPhone').textContent = user.phone || '';
+      loadTasks();
+    }
+
+    // Load all client tasks (pending) from backend
+    function loadTasks() {
+      const userData = localStorage.getItem('taskPerformerUser');
+      if (!userData) {
+        alert('You must be logged in as a task performer to view tasks.');
+        return;
+      }
+      const user = JSON.parse(userData);
+      console.log('Loading tasks for userId:', user.userId);
+
+      fetch(`http://localhost:3001/tasks?role=provider&userId=${user.userId}`)
+        .then(response => response.json())
+        .then(tasks => {
+          console.log('Tasks loaded:', tasks);
+          const tasksList = document.getElementById('tasksList');
+          const acceptedTasksList = document.getElementById('acceptedTasksList');
+          tasksList.innerHTML = '';
+          acceptedTasksList.innerHTML = '';
+
+          if (tasks.length === 0) {
+            tasksList.textContent = 'No tasks available.';
+            acceptedTasksList.textContent = 'No accepted tasks.';
+            return;
+          }
+
+          let hasPending = false;
+          let hasAccepted = false;
+
+          tasks.forEach(task => {
+            if (task.status && task.status.toLowerCase() === 'pending') {
+              hasPending = true;
+              const taskDiv = document.createElement('div');
+              taskDiv.className = 'task-item';
+              taskDiv.innerHTML = `
+                <div><strong>Task ID:</strong> ${task.id}</div>
+                <div><strong>Description:</strong> ${task.text}</div>
+                <div><strong>Location:</strong> ${
+                  task.location ? `Latitude: ${task.location.lat}, Longitude: ${task.location.lon}` : 'No location'
+                }</div>
+                <div><strong>Status:</strong> ${task.status}</div>
+                <div class="task-buttons">
+                  <button class="accept-btn">Accept</button>
+                  <button class="decline-btn">Decline</button>
+                </div>
+              `;
+
+              const acceptBtn = taskDiv.querySelector('.accept-btn');
+              const declineBtn = taskDiv.querySelector('.decline-btn');
+
+              acceptBtn.addEventListener('click', () => {
+                fetch(`http://localhost:3001/tasks/${task.id}/accept`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ providerId: user.userId })
+                })
+                .then(res => res.json())
+                .then(data => {
+                  alert(data.message);
+                  // After acceptance, confirm the task by updating status to confirmed
+                  fetch(`http://localhost:3001/tasks/${task.id}/confirm`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ providerId: user.userId })
+                  })
+                  .then(res => res.json())
+                  .then(confirmData => {
+                    alert(confirmData.message);
+                    loadTasks();
+                  })
+                  .catch(confirmErr => {
+                    console.error('Error confirming task:', confirmErr);
+                    loadTasks();
+                  });
+                })
+                .catch(err => {
+                  console.error('Error accepting task:', err);
+                });
+              });
+
+              declineBtn.addEventListener('click', () => {
+                fetch(`http://localhost:3001/tasks/${task.id}/decline`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ providerId: user.userId })
+                })
+                .then(res => res.json())
+                .then(data => {
+                  alert(data.message);
+                  loadTasks();
+                })
+                .catch(err => {
+                  console.error('Error declining task:', err);
+                });
+              });
+
+              tasksList.appendChild(taskDiv);
+            } else if ((task.status && (task.status.toLowerCase() === 'accepted' || task.status.toLowerCase() === 'confirmed')) && (task.acceptedProvider == user.userId || task.confirmedProvider == user.userId)) {
+              hasAccepted = true;
+              const acceptedTaskDiv = document.createElement('div');
+              acceptedTaskDiv.className = 'task-item';
+              acceptedTaskDiv.innerHTML = `
+                <div><strong>Task ID:</strong> ${task.id}</div>
+                <div><strong>Description:</strong> ${task.text}</div>
+                <div><strong>Location:</strong> ${
+                  task.location ? `Latitude: ${task.location.lat}, Longitude: ${task.location.lon}` : 'No location'
+                }</div>
+                <div><strong>Status:</strong> ${task.status}</div>
+              `;
+              acceptedTasksList.appendChild(acceptedTaskDiv);
+            }
+          });
+
+          if (!hasPending) {
+            tasksList.textContent = 'No tasks available.';
+          }
+          if (!hasAccepted) {
+            acceptedTasksList.textContent = 'No accepted tasks.';
+          }
+        })
+        .catch(err => {
+          console.error('Error loading tasks:', err);
+        });
+    }
+
+    // Logout button clears localStorage and redirects to login
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('taskPerformerUser');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

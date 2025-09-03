@@ -1,0 +1,420 @@
+<<<<<<<
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Client Registration</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #202123;
+            color: #e6e6e6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .register-container {
+            background-color: #343541;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 320px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        label {
+            display: block;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 0.5rem;
+            margin-top: 0.25rem;
+            border-radius: 4px;
+            border: none;
+            background-color: #202123;
+            color: #e6e6e6;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 1.5rem;
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #4f46e5;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #3b82f6;
+        }
+        .login-link {
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .login-link a {
+            color: #4f46e5;
+            text-decoration: none;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+=======
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Client Registration</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 1rem;
+        }
+        .register-container {
+            background-color: #fff;
+            padding: 2.5rem 3rem;
+            border-radius: 12px;
+            width: 360px;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            box-sizing: border-box;
+            transition: transform 0.3s ease;
+        }
+        .register-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+        }
+        .logo {
+            display: block;
+            margin: 0 auto 1.5rem auto;
+            width: 80px;
+            height: 80px;
+            background: url('https://cdn-icons-png.flaticon.com/512/847/847969.png') no-repeat center center;
+            background-size: contain;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            color: #4a4a4a;
+            letter-spacing: 1px;
+        }
+        label {
+            display: block;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: #555;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 0.75rem 2.5rem 0.75rem 0.75rem;
+            margin-top: 0.25rem;
+            border-radius: 6px;
+            border: 1.5px solid #ccc;
+            background-color: #f9f9f9;
+            color: #333;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            position: relative;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background-color: #fff;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+        }
+        .input-icon {
+            position: relative;
+        }
+        .input-icon svg {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            fill: #999;
+            pointer-events: none;
+        }
+        .error {
+            border-color: #e74c3c !important;
+        }
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        button {
+            margin-top: 1.75rem;
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button:hover {
+            background: linear-gradient(90deg, #5a67d8, #6b46c1);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.6);
+        }
+        .login-link {
+            margin-top: 1.25rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 400px) {
+            .register-container {
+                width: 100%;
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+>>>>>>> REPLACE
+=======
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <h2>Client Registration</h2>
+        <form id="clientRegisterForm" autocomplete="off">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" required />
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required />
+
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" required />
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required />
+
+            <button type="submit">Register</button>
+        </form>
+        <div class="login-link">
+            Already registered? <a href="client_login.html">Login here</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('clientRegisterForm');
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            // Collect form data
+            const name = form.name.value.trim();
+            const email = form.email.value.trim();
+            const phone = form.phone.value.trim();
+            const password = form.password.value;
+
+            // Basic validation
+            if (!name || !email || !phone || !password) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            // Send registration data to backend with role 'client'
+            fetch('http://localhost:3001/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, email, phone, password, role: 'client' })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    return response.json().then(data => { throw new Error(data.error || 'Registration failed'); });
+                }
+            })
+            .then(data => {
+                alert('Registration successful!');
+                // Store userId and phone in localStorage for profile dashboard
+                localStorage.setItem('loggedInUser', JSON.stringify({ userId: data.userId, phone: phone }));
+                window.location.href = 'task.html';
+            })
+            .catch(error => {
+                alert(error.message);
+            });
+        });
+    </script>
+</body>
+</html>
+=======
+    </style>
+</head>
+<body>
+    <div class="register-container" role="main" aria-label="Client Registration Form">
+        <div class="logo" aria-hidden="true"></div>
+        <h2>Client Registration</h2>
+        <form id="clientRegisterForm" autocomplete="off" novalidate>
+            <label for="name">Full Name</label>
+            <div class="input-icon">
+                <input type="text" id="name" name="name" placeholder="John Doe" required aria-required="true" aria-describedby="nameError" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </div>
+            <div id="nameError" class="error-message">Please enter your full name.</div>
+
+            <label for="email">Email</label>
+            <div class="input-icon">
+                <input type="email" id="email" name="email" placeholder="example@mail.com" required aria-required="true" aria-describedby="emailError" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </div>
+            <div id="emailError" class="error-message">Please enter a valid email address.</div>
+
+            <label for="phone">Phone Number</label>
+            <div class="input-icon">
+                <input type="tel" id="phone" name="phone" placeholder="+1 234 567 8900" required aria-required="true" aria-describedby="phoneError" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.11-.21c1.21.49 2.53.76 3.88.76a1 1 0 011 1v3.5a1 1 0 01-1 1C10.07 20.5 3.5 13.93 3.5 6a1 1 0 011-1h3.5a1 1 0 011 1c0 1.35.27 2.67.76 3.88a1 1 0 01-.21 1.11l-2.2 2.2z"/></svg>
+            </div>
+            <div id="phoneError" class="error-message">Please enter your phone number.</div>
+
+            <label for="password">Password</label>
+            <div class="input-icon">
+                <input type="password" id="password" name="password" placeholder="********" required aria-required="true" aria-describedby="passwordError" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a2 2 0 002-2v-3a2 2 0 10-4 0v3a2 2 0 002 2zm6-6V9a6 6 0 10-12 0v2a2 2 0 00-2 2v5a2 2 0 002 2h12a2 2 0 002-2v-5a2 2 0 00-2-2z"/></svg>
+            </div>
+            <div id="passwordError" class="error-message">Please enter a password.</div>
+
+            <button type="submit" aria-label="Register">Register</button>
+        </form>
+        <div class="login-link">
+            Already registered? <a href="client_login.html">Login here</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('clientRegisterForm');
+
+        function showError(input, message) {
+            const errorDiv = document.getElementById(input.id + 'Error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            input.classList.add('error');
+        }
+
+        function clearError(input) {
+            const errorDiv = document.getElementById(input.id + 'Error');
+            errorDiv.style.display = 'none';
+            input.classList.remove('error');
+        }
+
+        function validateEmail(email) {
+            const re = /^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$/;
+            return re.test(email);
+        }
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+
+            let valid = true;
+
+            const name = form.name;
+            const email = form.email;
+            const phone = form.phone;
+            const password = form.password;
+
+            // Clear previous errors
+            [name, email, phone, password].forEach(input => clearError(input));
+
+            // Validate name
+            if (!name.value.trim()) {
+                showError(name, 'Please enter your full name.');
+                valid = false;
+            }
+
+            // Validate email
+            if (!email.value.trim() || !validateEmail(email.value.trim())) {
+                showError(email, 'Please enter a valid email address.');
+                valid = false;
+            }
+
+            // Validate phone
+            if (!phone.value.trim()) {
+                showError(phone, 'Please enter your phone number.');
+                valid = false;
+            }
+
+            // Validate password
+            if (!password.value) {
+                showError(password, 'Please enter a password.');
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            // Send registration data to backend with role 'client'
+            fetch('http://localhost:3001/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: name.value.trim(),
+                    email: email.value.trim(),
+                    phone: phone.value.trim(),
+                    password: password.value,
+                    role: 'client'
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    return response.json().then(data => { throw new Error(data.error || 'Registration failed'); });
+                }
+            })
+            .then(data => {
+                alert('Registration successful!');
+                // Store userId and phone in localStorage for profile dashboard
+                localStorage.setItem('loggedInUser', JSON.stringify({ userId: data.userId, phone: phone.value.trim() }));
+                window.location.href = 'task.html';
+            })
+            .catch(error => {
+                alert(error.message);
+            });
+        });
+    </script>
+</body>
+</html>

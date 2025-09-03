@@ -1,0 +1,452 @@
+<<<<<<<
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Client Login</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1f2937, #111827), url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80');
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            color: #e6e6e6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+        .login-container {
+            background-color: #2d3748;
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            width: 360px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            animation: fadeIn 0.8s ease forwards;
+            opacity: 0;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: #f3f4f6;
+            letter-spacing: 0.05em;
+        }
+        label {
+            display: block;
+            margin-top: 1.25rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+        .input-group {
+            position: relative;
+            margin-top: 0.5rem;
+        }
+        input[type="tel"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.6rem 2.5rem 0.6rem 0.75rem;
+            border-radius: 6px;
+            border: 1.5px solid transparent;
+            background-color: #1f2937;
+            color: #e6e6e6;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        input[type="tel"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 8px #4f46e5aa;
+            background-color: #111827;
+        }
+        .input-icon {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            fill: #9ca3af;
+            width: 20px;
+            height: 20px;
+        }
+        button {
+            margin-top: 2rem;
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(90deg, #6366f1, #4f46e5);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.6);
+            transition: background 0.4s ease, box-shadow 0.4s ease;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #4f46e5, #6366f1);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.8);
+        }
+        .register-link {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        .register-link a {
+            color: #818cf8;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .register-link a:hover {
+            color: #a5b4fc;
+            text-decoration: underline;
+        }
+        .error-message {
+            color: #f87171;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        @media (max-width: 400px) {
+            .login-container {
+                width: 90vw;
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+=======
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Client Login</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 1rem;
+            overflow-x: hidden;
+        }
+        .login-container {
+            background-color: #fff;
+            padding: 2.5rem 3rem;
+            border-radius: 12px;
+            width: 360px;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            box-sizing: border-box;
+            transition: transform 0.3s ease;
+        }
+        .login-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+        }
+        .logo {
+            display: block;
+            margin: 0 auto 1.5rem auto;
+            width: 80px;
+            height: 80px;
+            background: url('https://cdn-icons-png.flaticon.com/512/847/847969.png') no-repeat center center;
+            background-size: contain;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            color: #4a4a4a;
+            letter-spacing: 1px;
+        }
+        label {
+            display: block;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: #555;
+        }
+        .input-icon {
+            position: relative;
+            margin-top: 0.25rem;
+        }
+        input[type="tel"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.75rem 2.5rem 0.75rem 0.75rem;
+            border-radius: 6px;
+            border: 1.5px solid #ccc;
+            background-color: #f9f9f9;
+            color: #333;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            position: relative;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background-color: #fff;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+        }
+        .input-icon svg {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            fill: #999;
+            pointer-events: none;
+        }
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+        button {
+            margin-top: 1.75rem;
+            width: 100%;
+            padding: 0.85rem;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button:hover {
+            background: linear-gradient(90deg, #5a67d8, #6b46c1);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.6);
+        }
+        .register-link {
+            margin-top: 1.25rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        .register-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 400px) {
+            .login-container {
+                width: 100%;
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+>>>>>>> REPLACE
+=======
+    </style>
+</head>
+<body>
+    <div class="login-container" role="main" aria-labelledby="loginTitle">
+        <h2 id="loginTitle">Client Login</h2>
+        <form id="clientLoginForm" autocomplete="off" novalidate>
+            <label for="phone">Phone Number</label>
+            <div class="input-group">
+                <input type="tel" id="phone" name="phone" value="" required aria-describedby="phoneError" />
+                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.11-.21c1.21.49 2.53.76 3.88.76a1 1 0 011 1v3.5a1 1 0 01-1 1C10.07 21.5 2.5 13.93 2.5 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.35.27 2.67.76 3.88a1 1 0 01-.21 1.11l-2.2 2.2z"/></svg>
+                <div id="phoneError" class="error-message">Please enter your phone number.</div>
+            </div>
+
+            <label for="password">Password</label>
+            <div class="input-group">
+                <input type="password" id="password" name="password" value="" required aria-describedby="passwordError" />
+                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 17a2 2 0 002-2v-3a2 2 0 10-4 0v3a2 2 0 002 2zm6-6v-2a6 6 0 10-12 0v2a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2z"/></svg>
+                <div id="passwordError" class="error-message">Please enter your password.</div>
+            </div>
+
+            <button type="submit">Login</button>
+        </form>
+        <div class="register-link">
+            Not registered? <a href="client_register.html">Register here</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('clientLoginForm');
+        const phoneInput = form.phone;
+        const passwordInput = form.password;
+        const phoneError = document.getElementById('phoneError');
+        const passwordError = document.getElementById('passwordError');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            let valid = true;
+
+            if (!phoneInput.value.trim()) {
+                phoneError.style.display = 'block';
+                valid = false;
+            } else {
+                phoneError.style.display = 'none';
+            }
+
+            if (!passwordInput.value) {
+                passwordError.style.display = 'block';
+                valid = false;
+            } else {
+                passwordError.style.display = 'none';
+            }
+
+            if (!valid) {
+                return;
+            }
+
+            const phone = phoneInput.value.trim();
+            const password = passwordInput.value;
+
+            fetch('http://localhost:3001/login/client', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ phone, password })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    throw new Error('Invalid phone number or password for client');
+                } else {
+                    throw new Error('Login failed');
+                }
+            })
+            .then(data => {
+                alert('Login successful!');
+                // Store userId, phone, and role in localStorage for profile dashboard
+                localStorage.setItem('clientUser', JSON.stringify({ userId: data.userId, phone: phone, role: 'client' }));
+                window.location.href = 'task.html';
+            })
+            .catch(error => {
+                alert(error.message);
+            });
+        });
+    </script>
+</body>
+</html>
+=======
+    </style>
+</head>
+<body>
+    <div class="login-container" role="main" aria-labelledby="loginTitle">
+        <div class="logo" aria-hidden="true"></div>
+        <h2 id="loginTitle">Client Login</h2>
+        <form id="clientLoginForm" autocomplete="off" novalidate>
+            <label for="phone">Phone Number</label>
+            <div class="input-icon">
+                <input type="tel" id="phone" name="phone" placeholder="+1 234 567 8900" required aria-describedby="phoneError" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.11-.21c1.21.49 2.53.76 3.88.76a1 1 0 011 1v3.5a1 1 0 01-1 1C10.07 20.5 3.5 13.93 3.5 6a1 1 0 011-1h3.5a1 1 0 011 1c0 1.35.27 2.67.76 3.88a1 1 0 01-.21 1.11l-2.2 2.2z"/></svg>
+                <div id="phoneError" class="error-message">Please enter your phone number.</div>
+            </div>
+
+            <label for="password">Password</label>
+            <div class="input-icon">
+                <input type="password" id="password" name="password" placeholder="********" required aria-describedby="passwordError" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a2 2 0 002-2v-3a2 2 0 10-4 0v3a2 2 0 002 2zm6-6V9a6 6 0 10-12 0v2a2 2 0 00-2 2v5a2 2 0 002 2h12a2 2 0 002-2v-5a2 2 0 00-2-2z"/></svg>
+                <div id="passwordError" class="error-message">Please enter your password.</div>
+            </div>
+
+            <button type="submit" aria-label="Login">Login</button>
+        </form>
+        <div class="register-link">
+            Not registered? <a href="client_register.html">Register here</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('clientLoginForm');
+
+        function showError(input, message) {
+            const errorDiv = document.getElementById(input.id + 'Error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            input.classList.add('error');
+        }
+
+        function clearError(input) {
+            const errorDiv = document.getElementById(input.id + 'Error');
+            errorDiv.style.display = 'none';
+            input.classList.remove('error');
+        }
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            let valid = true;
+
+            const phone = form.phone;
+            const password = form.password;
+
+            clearError(phone);
+            clearError(password);
+
+            if (!phone.value.trim()) {
+                showError(phone, 'Please enter your phone number.');
+                valid = false;
+            }
+
+            if (!password.value) {
+                showError(password, 'Please enter your password.');
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            fetch('http://localhost:3001/login/client', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ phone: phone.value.trim(), password: password.value })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else if (response.status === 401) {
+                    throw new Error('Invalid phone number or password for client');
+                } else {
+                    throw new Error('Login failed');
+                }
+            })
+            .then(data => {
+                alert('Login successful!');
+                localStorage.setItem('clientUser', JSON.stringify({ userId: data.userId, phone: phone.value.trim(), role: 'client' }));
+                window.location.href = 'task.html';
+            })
+            .catch(error => {
+                alert(error.message);
+            });
+        });
+    </script>
+</body>
+</html>

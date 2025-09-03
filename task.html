@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OnIT</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.5s ease;
+        }
+        h1 {
+            text-align: center;
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        #chatContainer {
+            max-width: 600px;
+            margin: 0 auto 20px auto;
+            background-color: #FFFFFF;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            height: 320px;
+            overflow-y: auto;
+            font-size: 1rem;
+            color: #2c3e50;
+            /* Remove opacity and animation to keep visible */
+            opacity: 1;
+            animation: none;
+            display: flex;
+            flex-direction: column;
+        }
+        .message {
+            margin-bottom: 12px;
+            padding: 12px 18px;
+            border-radius: 16px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            /* Remove opacity and animation to keep visible */
+            opacity: 1;
+            transform: none;
+            animation: none;
+        }
+        .user-message {
+            background-color: #3498db;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+            box-shadow: 0 2px 6px rgba(52, 152, 219, 0.5);
+            transition: background-color 0.3s ease;
+        }
+        .user-message:hover {
+            background-color: #2980b9;
+        }
+        .task-message {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+            box-shadow: 0 2px 6px rgba(236, 240, 241, 0.7);
+        }
+        .system-message {
+            font-style: italic;
+            color: #7f8c8d;
+            opacity: 0.8;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            animation: fadeIn 1s forwards;
+        }
+
+        #inputForm {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 12px;
+        }
+        #taskInput {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 25px;
+            border: 1px solid #ccc;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        #taskInput:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.6);
+        }
+        #submitTask {
+            padding: 12px 25px;
+            background-color: #3498db;
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.4);
+        }
+        #submitTask:hover {
+            background-color: #2980b9;
+            transform: scale(1.05);
+        }
+        #submitTask:active {
+            transform: scale(0.95);
+        }
+        #status {
+            max-width: 600px;
+            margin: 12px auto;
+            text-align: center;
+            font-style: italic;
+            color: #7f8c8d;
+            font-size: 1rem;
+        }
+        #profileDashboard {
+            display: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        #profileDashboard.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            border-radius: 12px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            max-width: 400px;
+            position: fixed;
+            top: 50px;
+            right: 20px;
+            z-index: 1000;
+        }
+        button {
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        #clientDashboardBtn {
+            display: none;
+            opacity: 0;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+            background-color: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            box-shadow: 0 4px 8px rgba(16, 185, 129, 0.6);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: translateY(-10px);
+            z-index: 1100;
+        }
+        #clientDashboardBtn.show {
+            display: inline-block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+        @keyframes slideFadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>console.log("task.html script loaded");</script>
+    <h1>OnIT</h1>
+    <div id="greetingMessage" style="text-align: center; font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: #2c3e50;"></div>
+    <div id="authButtons" style="text-align: center; margin-bottom: 1rem;">
+        <button id="clientRegisterBtn" style="margin-right: 1rem; padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; background-color: #4f46e5; color: white; border: none; border-radius: 6px;">Client Register</button>
+        <button id="clientLoginBtn" style="margin-right: 1rem; padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; background-color: #4f46e5; color: white; border: none; border-radius: 6px;">Client Login</button>
+        <!-- Profile button removed as per request -->
+    </div>
+    <button id="clientDashboardBtn" style="display:none;">My Dashboard</button>
+
+
+    <div id="profileDashboard" role="complementary" aria-label="Client Profile and Dashboard">
+        <header>
+            <h2>Client Profile & Dashboard</h2>
+            <button class="close-btn" aria-label="Close Profile Dashboard">&times;</button>
+        </header>
+        <div id="clientProfileInfo">
+            <p id="clientName"></p>
+            <p id="clientEmail"></p>
+            <p id="clientPhone"></p>
+        </div>
+        <div id="dashboardContent">
+            <!-- Dashboard content from userdashboard.html will be embedded here -->
+            <div class="profile-container" style="background-color: #3a3d4a; padding: 10px; border-radius: 8px; margin-top: 1rem;">
+                <h3>User Profile</h3>
+                <p><strong>Name:</strong> <span id="userName"></span></p>
+                <p><strong>Phone Number:</strong> <span id="userPhone"></span></p>
+                <div style="margin-top: 10px;">
+                    <label for="availabilityToggle" style="font-weight: bold;">Available:</label>
+                    <input type="checkbox" id="availabilityToggle" />
+                    <span id="statusText" style="margin-left: 8px; color: #4ade80;">Off</span>
+                </div>
+            </div>
+            <div class="profile-container" style="background-color: #3a3d4a; padding: 10px; border-radius: 8px; margin-top: 1rem;">
+                <h3>User Location</h3>
+                <p id="locationStatus">Fetching location...</p>
+                <p id="locationCoords"></p>
+            </div>
+            <div class="profile-container" style="background-color: #3a3d4a; padding: 10px; border-radius: 8px; margin-top: 1rem;">
+                <h3>Notifications</h3>
+                <ul id="notificationsList" style="list-style-type: none; padding-left: 0;"></ul>
+            </div>
+            <div class="profile-container" style="background-color: #3a3d4a; padding: 10px; border-radius: 8px; margin-top: 1rem;">
+                <h3>Tasks You Are Interested In</h3>
+                <div id="interestedTasksList"></div>
+            </div>
+            <button id="logoutBtnDashboard" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; background-color: #4f46e5; color: white; border: none; border-radius: 6px;">Logout</button>
+        </div>
+    </div>
+
+    <div id="chatContainer" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div id="acceptedTaskPerformerContainer" style="max-width: 600px; margin: 10px auto; background-color: #d1fae5; border-radius: 12px; padding: 15px; font-size: 1.1rem; color: #065f46; display: none;">
+      <strong>Task Performer Accepted:</strong>
+      <p>Name: <span id="acceptedPerformerName"></span></p>
+      <p>Phone: <span id="acceptedPerformerPhone"></span></p>
+      <p>Accepted At: <span id="acceptedAt"></span></p>
+      <p id="partnerFoundMessage" style="font-weight: bold; color: #065f46; margin-top: 10px; font-size: 1.2rem; display: none;">yeah we found a partner for your task</p>
+    </div>
+    <button id="startNewBtn" style="display: block; margin: 10px auto; padding: 8px 16px; font-size: 1rem; cursor: pointer; background-color: #10b981; color: white; border: none; border-radius: 6px;">Start New</button>
+    <div id="status">No tasks yet.</div>
+    <form id="inputForm" autocomplete="off" aria-label="Add new task" style="align-items: center;">
+        <input type="text" id="taskInput" placeholder="Enter a new task" required aria-required="true" aria-describedby="status" />
+        <button type="button" id="voiceBtn" aria-label="Voice input" title="Voice input" style="background-color: #3498db; border: none; border-radius: 50%; width: 40px; height: 40px; margin-left: 8px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-mic" viewBox="0 0 24 24" width="20" height="20"><path d="M12 1a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+        </button>
+        <button type="button" id="uploadImageBtn" aria-label="Upload image" title="Upload image" style="background-color: #3498db; border: none; border-radius: 50%; width: 40px; height: 40px; margin-left: 8px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center;">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-image" viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        </button>
+        <input type="file" id="imageInput" accept="image/*" style="display:none" />
+        <button type="submit" id="submitTask" aria-label="Add task">Send</button>
+    </form>
+
+    <script>
+        // Fetch user location on page load
+        window.onload = function() {
+            const status = document.getElementById("status");
+
+            // Check if user is logged in
+            const userData = localStorage.getItem('clientUser');
+            console.log('localStorage clientUser:', userData);
+            // Removed access control check to allow access without login
+            if (userData) {
+                const user = JSON.parse(userData);
+                console.log('Logged in user data:', user);
+
+                // Hide Client Register and Client Login buttons
+                document.getElementById('clientRegisterBtn').style.display = 'none';
+                document.getElementById('clientLoginBtn').style.display = 'none';
+                // Show My Dashboard button
+                const dashboardBtn = document.getElementById('clientDashboardBtn');
+                if (dashboardBtn) {
+                    dashboardBtn.classList.add('show');
+                    dashboardBtn.style.display = 'inline-block';
+                } else {
+                    console.error('clientDashboardBtn element not found');
+                }
+
+                // Optionally show profile dashboard and greeting message
+                // document.getElementById('profileDashboard').classList.add('active');
+                // document.getElementById('greetingMessage').textContent = `Hi ${user.name || ''}, how can we help you?`;
+
+                // Removed fetching existing tasks to only display current task sent
+            } else {
+                document.getElementById('profileDashboard').classList.remove('active');
+                // Show Client Register and Client Login buttons
+                document.getElementById('clientRegisterBtn').style.display = 'inline-block';
+                document.getElementById('clientLoginBtn').style.display = 'inline-block';
+                // Hide My Dashboard button
+                const dashboardBtn = document.getElementById('clientDashboardBtn');
+                if (dashboardBtn) {
+                    dashboardBtn.classList.remove('show');
+                    dashboardBtn.style.display = 'none';
+                } else {
+                    console.error('clientDashboardBtn element not found');
+                }
+            }
+
+            if (!navigator.geolocation) {
+                status.textContent = "Geolocation is not supported by your browser.";
+                return;
+            }
+
+            function success(position) {
+                const latitude  = position.coords.latitude;
+                const longitude = position.coords.longitude;
+                status.textContent = `Location fetched: Latitude ${latitude.toFixed(4)}, Longitude ${longitude.toFixed(4)}`;
+                window.userLocation = { latitude, longitude };
+            }
+
+            function error() {
+                status.textContent = "Unable to retrieve your location.";
+            }
+
+            status.textContent = "Locating…";
+            navigator.geolocation.getCurrentPosition(success, error);
+        };
+
+        const chatContainer = document.getElementById("chatContainer");
+        const status = document.getElementById("status");
+        const inputForm = document.getElementById("inputForm");
+
+        // Toggle profile dashboard visibility on profile button click
+        // Removed event listener for non-existent 'profileToggleBtn' to fix button issues
+        // document.getElementById('profileToggleBtn').addEventListener('click', () => {
+        //     const dashboard = document.getElementById('profileDashboard');
+        //     if (dashboard.classList.contains('active')) {
+        //         dashboard.classList.remove('active');
+        //         dashboard.style.display = 'none';
+        //     } else {
+        //         dashboard.classList.add('active');
+        //         dashboard.style.display = 'block';
+        //     }
+        // });
+
+        // Close button inside profile dashboard
+        document.querySelector('#profileDashboard .close-btn').addEventListener('click', () => {
+            document.getElementById('profileDashboard').classList.remove('active');
+        });
+
+        // Store messages in memory (all types)
+        let messages = JSON.parse(localStorage.getItem('messages') || '[]');
+
+        // Add starting message if messages array is empty
+        if (messages.length === 0) {
+            messages.push({ text: "Hello, How can I help you today?", type: "task" });
+            localStorage.setItem('messages', JSON.stringify(messages));
+        }
+
+        function saveMessages() {
+            localStorage.setItem('messages', JSON.stringify(messages));
+        }
+
+        function createMessageElement(text, messageType) {
+            const messageDiv = document.createElement("div");
+            messageDiv.classList.add("message");
+            if (messageType === "user") {
+                messageDiv.classList.add("user-message");
+            } else if (messageType === "task") {
+                messageDiv.classList.add("task-message");
+            } else if (messageType === "system") {
+                messageDiv.classList.add("system-message");
+            } else if (messageType === "auto-reply") {
+                messageDiv.classList.add("auto-reply-message");
+            }
+            messageDiv.textContent = text;
+            return messageDiv;
+        }
+
+        function renderMessages() {
+            chatContainer.innerHTML = "";
+            if (messages.length === 0) {
+                status.textContent = "No tasks yet.";
+                return;
+            }
+            status.textContent = "Current tasks:";
+            messages.forEach(msg => {
+                const messageElement = createMessageElement(msg.text, msg.type);
+                chatContainer.appendChild(messageElement);
+            });
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function appendSystemMessage(text) {
+            const systemMessage = createMessageElement(text, "system");
+            messages.push({ text, type: "system" });
+            saveMessages();
+            renderMessages();
+        }
+
+        inputForm.addEventListener("submit", e => {
+            e.preventDefault();
+            const taskText = taskInput.value.trim();
+
+const userData = localStorage.getItem('clientUser');
+if (!userData) {
+    alert('Please register or login to avail the service before entering a task.');
+    return;
+}
+
+const user = JSON.parse(userData);
+if (!user || !user.userId) {
+    alert('Invalid user data. Please login again.');
+    return;
+}
+
+if (taskText === "") return;
+
+const clientId = user.userId;
+
+                // Store last entered task text in localStorage to track for acceptance
+                localStorage.setItem('lastEnteredTaskText', taskText);
+
+                // Clear any previous lastEnteredTaskId
+                localStorage.removeItem('lastEnteredTaskId');
+
+            // Fetch current location before submitting task
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser.');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(position => {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                console.log('Submitting task with clientId:', clientId, 'text:', taskText, 'latitude:', latitude, 'longitude:', longitude);
+
+                // Clear previous conversation messages and start new conversation
+                messages = [];
+                messages.push({ text: "Hello, How can I help you today?", type: "task" });
+                saveMessages();
+                renderMessages();
+
+                // Create task via backend API
+                fetch('http://localhost:3001/tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ clientId: Number(clientId), text: taskText, latitude, longitude })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to create task');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Store last entered task id in localStorage for acceptance tracking
+                    if (data && data.task && data.task.id) {
+                        localStorage.setItem('lastEnteredTaskId', data.task.id);
+                    }
+
+                    // Add task to messages list and clear input
+                    messages.push({ text: taskText, type: "user" });
+                    saveMessages();
+                    taskInput.value = "";
+
+                    renderMessages();
+
+                    appendSystemMessage("Searching for providers...");
+
+                    // Append the next message immediately after
+                    console.log("Auto-reply message about to be appended");
+                    const autoReplyText = "Analyzing needs, finding required agent...";
+                    appendSystemMessage(autoReplyText);
+
+                    // Simulate delay for searching and reply
+                    setTimeout(() => {
+                        appendSystemMessage("Found a few providers nearby.");
+                    }, 6000);
+
+                    // Simulate a provider reply message after a delay
+                    setTimeout(() => {
+                        // Remove existing provider reply messages before adding new one
+                        messages = messages.filter(msg => msg.type !== "task");
+                        const providerReply = "Hello! I am available to help with your task.";
+                        messages.push({ text: providerReply, type: "task" });
+                        saveMessages();
+                        renderMessages();
+                    }, 8000);
+
+                    // Retrieve registered users from backend API with location and availability filtering
+                    fetch(`http://localhost:3001/registered-users?lat=${latitude}&lon=${longitude}&available=true`)
+                    .then(response => response.json())
+                    .then(users => {
+                        // Simulate sending notification to each registered user's phone number
+                        users.forEach(user => {
+                            console.log(`Notification sent to ${user.phone}: New task entered - "${taskText}"`);
+                        });
+
+                        // Send real SMS notifications via backend API
+                        fetch('http://localhost:3001/send-notifications', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                taskText: taskText,
+                                phoneNumbers: users.map(user => {
+                                    let phone = user.phone.trim();
+                                    if (!phone.startsWith('+')) {
+                                        phone = '+91' + phone;
+                                    }
+                                    return phone;
+                                })
+                            })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log('SMS notifications sent:', data);
+                        })
+                        .catch(error => {
+                            console.error('Error sending SMS notifications:', error);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching registered users:', error);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error creating task:', error);
+                    alert('Error creating task. Please try again.');
+                });
+            }, error => {
+                alert('Unable to retrieve your location. Task not sent.');
+            });
+        });
+
+        renderMessages();
+
+        // Add event listeners for register and login buttons
+        document.getElementById('clientRegisterBtn').addEventListener('click', (event) => {
+            event.preventDefault();
+            window.location.href = 'client_register.html';
+        });
+        document.getElementById('clientLoginBtn').addEventListener('click', (event) => {
+            event.preventDefault();
+            window.location.href = 'client_login.html';
+        });
+        document.getElementById('clientDashboardBtn').addEventListener('click', (event) => {
+            event.preventDefault();
+            window.location.href = 'client_dashboard.html';
+        });
+
+        // Drag functionality for profileDashboard
+        const profileDashboard = document.getElementById('profileDashboard');
+        let isDragging = false;
+        let dragStartX, dragStartY;
+
+        profileDashboard.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            profileDashboard.style.transition = 'none';
+            profileDashboard.style.cursor = 'grabbing';
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                profileDashboard.style.transition = 'transform 0.4s ease';
+                profileDashboard.style.cursor = 'grab';
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            const rect = profileDashboard.getBoundingClientRect();
+            let newRight = window.innerWidth - rect.right - dx;
+            let newTop = rect.top + dy;
+
+            // Clamp values to viewport
+            newRight = Math.min(Math.max(newRight, 0), window.innerWidth - rect.width);
+            newTop = Math.min(Math.max(newTop, 0), window.innerHeight - rect.height);
+
+            profileDashboard.style.right = `${newRight}px`;
+            profileDashboard.style.top = `${newTop}px`;
+
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+        });
+
+        // Voice input and image upload functionality
+        const voiceBtn = document.getElementById('voiceBtn');
+        const taskInput = document.getElementById('taskInput');
+        const imageInput = document.getElementById('imageInput');
+        const uploadImageBtn = document.getElementById('uploadImageBtn');
+
+        let recognition;
+        let recognizing = false;
+
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                recognizing = true;
+                voiceBtn.style.backgroundColor = '#e74c3c'; // red when recording
+            };
+
+            recognition.onend = () => {
+                recognizing = false;
+                voiceBtn.style.backgroundColor = '#3498db'; // back to blue
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                taskInput.value = transcript;
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error', event.error);
+                recognizing = false;
+                voiceBtn.style.backgroundColor = '#3498db';
+            };
+        } else {
+            voiceBtn.disabled = true;
+            voiceBtn.title = 'Speech recognition not supported in this browser';
+        }
+
+        voiceBtn.addEventListener('click', () => {
+            if (recognizing) {
+                recognition.stop();
+                recognizing = false;
+                voiceBtn.style.backgroundColor = '#3498db';
+            } else {
+                recognition.start();
+            }
+        });
+
+        uploadImageBtn.addEventListener('click', () => {
+            imageInput.click();
+        });
+
+        imageInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                // For now, just log the file name. Further upload handling can be added here.
+                console.log('Selected image file:', file.name);
+                alert(`Selected image: ${file.name}`);
+                // Clear the input so the same file can be selected again if needed
+                imageInput.value = '';
+            }
+        });
+
+        // Add event listener for Start New button to clear chat history and start fresh
+        document.getElementById('startNewBtn').addEventListener('click', () => {
+            messages = [];
+            messages.push({ text: "Hello, How can I help you today?", type: "task" });
+            saveMessages();
+            renderMessages();
+            status.textContent = "Chat history cleared. Start fresh.";
+            // Hide accepted task performer container on new start
+            document.getElementById('acceptedTaskPerformerContainer').style.display = 'none';
+            document.getElementById('acceptedPerformerName').textContent = '';
+            document.getElementById('acceptedPerformerPhone').textContent = '';
+            // Clear lastEnteredTaskText on new start to avoid stale accepted task display
+            localStorage.removeItem('lastEnteredTaskText');
+        });
+
+        // New function to fetch and display accepted task performer info
+        let lastDisplayedAcceptedTaskId = null;
+        let lastDisplayedPerformerName = null;
+        let lastDisplayedPerformerPhone = null;
+
+        function fetchAcceptedTaskPerformer() {
+            const userData = localStorage.getItem('clientUser');
+            if (!userData) {
+                console.warn('No clientUser in localStorage');
+                return;
+            }
+            const user = JSON.parse(userData);
+            if (!user || !user.userId) {
+                console.warn('Invalid clientUser data');
+                return;
+            }
+            const clientId = user.userId;
+
+            // Check if lastEnteredTaskId exists before proceeding
+            const lastEnteredTaskId = localStorage.getItem('lastEnteredTaskId');
+            if (!lastEnteredTaskId) {
+                // Hide accepted task performer container and clear greeting message if no last entered task id
+                document.getElementById('acceptedTaskPerformerContainer').style.display = 'none';
+                document.getElementById('greetingMessage').textContent = '';
+                lastDisplayedAcceptedTaskId = null;
+                lastDisplayedPerformerName = null;
+                lastDisplayedPerformerPhone = null;
+                return;
+            }
+
+            fetch(`http://localhost:3001/client-tasks?clientId=${clientId}`)
+                .then(response => response.json())
+                .then(tasks => {
+                    // Filter tasks to those sent by current user (clientId)
+                    const userTasks = tasks.filter(task => task.clientId === clientId);
+                    // Find first task with acceptedProvider set and matching id
+                    const acceptedTask = userTasks.find(task => {
+                        return task.acceptedProvider && task.id === Number(lastEnteredTaskId);
+                    });
+                    if (!acceptedTask) {
+                        // No accepted task found, hide container
+                        document.getElementById('acceptedTaskPerformerContainer').style.display = 'none';
+                        document.getElementById('greetingMessage').textContent = '';
+                        lastDisplayedAcceptedTaskId = null;
+                        lastDisplayedPerformerName = null;
+                        lastDisplayedPerformerPhone = null;
+                        return;
+                    }
+                    const performerId = acceptedTask.acceptedProvider;
+                    // Fetch performer details
+                    fetch(`http://localhost:3001/task-performers/${performerId}`)
+                        .then(res => res.json())
+                        .then(performer => {
+                            if (performer && performer.name && performer.phone) {
+                                // Only update UI if info changed
+                                if (lastDisplayedAcceptedTaskId !== acceptedTask.id ||
+                                    lastDisplayedPerformerName !== performer.name ||
+                                    lastDisplayedPerformerPhone !== performer.phone) {
+                                    document.getElementById('acceptedPerformerName').textContent = performer.name;
+                                    document.getElementById('acceptedPerformerPhone').textContent = performer.phone;
+                                    if (acceptedTask.acceptedAt) {
+                                        const acceptedDate = new Date(acceptedTask.acceptedAt);
+                                        document.getElementById('acceptedAt').textContent = acceptedDate.toLocaleString();
+                                    } else {
+                                        document.getElementById('acceptedAt').textContent = '';
+                                    }
+                                    document.getElementById('acceptedTaskPerformerContainer').style.display = 'block';
+                                    document.getElementById('greetingMessage').textContent = "yeah we found a partner for your task";
+
+                                    lastDisplayedAcceptedTaskId = acceptedTask.id;
+                                    lastDisplayedPerformerName = performer.name;
+                                    lastDisplayedPerformerPhone = performer.phone;
+                                }
+                            } else {
+                                document.getElementById('acceptedTaskPerformerContainer').style.display = 'none';
+                                document.getElementById('greetingMessage').textContent = '';
+                                lastDisplayedAcceptedTaskId = null;
+                                lastDisplayedPerformerName = null;
+                                lastDisplayedPerformerPhone = null;
+                            }
+                        })
+                        .catch(err => {
+                            console.error('Error fetching task performer details:', err);
+                            document.getElementById('acceptedTaskPerformerContainer').style.display = 'none';
+                            document.getElementById('greetingMessage').textContent = '';
+                            lastDisplayedAcceptedTaskId = null;
+                            lastDisplayedPerformerName = null;
+                            lastDisplayedPerformerPhone = null;
+                        });
+                })
+                .catch(err => {
+                    console.error('Error fetching client tasks:', err);
+                    document.getElementById('acceptedTaskPerformerContainer').style.display = 'none';
+                    document.getElementById('greetingMessage').textContent = '';
+                    lastDisplayedAcceptedTaskId = null;
+                    lastDisplayedPerformerName = null;
+                    lastDisplayedPerformerPhone = null;
+                });
+        }
+
+        // Call fetchAcceptedTaskPerformer on page load and every 10 seconds to update info
+        window.addEventListener('load', () => {
+            // Clear lastEnteredTaskText on page load to avoid stale accepted task display
+            localStorage.removeItem('lastEnteredTaskText');
+            fetchAcceptedTaskPerformer();
+            setInterval(fetchAcceptedTaskPerformer, 10000);
+        });
+    </script>
+</body>
+</html>

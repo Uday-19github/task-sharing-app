@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Client Dashboard</title>
+    <style>
+        /* Modernized color palette and typography */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+            margin: 0;
+            padding: 20px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        h1, h2 {
+            color: #111827;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        .section {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: box-shadow 0.3s ease;
+        }
+        .section:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+        }
+        th {
+            background-color: #4f46e5;
+            color: white;
+            font-weight: 600;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            color: #ffffff;
+            font-weight: bold;
+        }
+        tbody tr {
+            background-color: #f9fafb;
+            transition: background-color 0.3s ease;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #e0e7ff;
+        }
+        tbody tr:hover {
+            background-color: #c7d2fe;
+        }
+        #logoutBtn {
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            float: right;
+            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.4);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        #logoutBtn:hover {
+            background-color: #4338ca;
+            box-shadow: 0 6px 12px rgba(67, 56, 202, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <h1>Client Dashboard</h1>
+    <button id="logoutBtn" aria-label="Logout">Logout</button>
+
+    <div class="section" id="clientInfoSection" aria-label="Client Information">
+        <h2>Client Information</h2>
+        <p><strong>Name:</strong> <span id="clientName"></span></p>
+        <p><strong>Email:</strong> <span id="clientEmail"></span></p>
+        <p><strong>Phone:</strong> <span id="clientPhone"></span></p>
+    </div>
+
+    <div class="section" id="pendingTasksSection" aria-label="Pending Tasks">
+        <h2>Pending Tasks</h2>
+        <table id="pendingTasksTable" aria-describedby="pendingTasksSection">
+            <thead>
+                <tr>
+                    <th>Task ID</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Date Requested</th>
+                    <th>Location</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Pending task rows will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section" id="acceptedTasksSection" aria-label="Accepted Tasks">
+        <h2>Accepted Tasks</h2>
+        <table id="acceptedTasksTable" aria-describedby="acceptedTasksSection">
+            <thead>
+                <tr>
+                    <th>Task ID</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Date Requested</th>
+                    <th>Location</th>
+                    <th>Performer Name</th>
+                    <th>Performer Number</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Accepted task rows will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section" id="taskHistorySection" aria-label="Task History">
+        <h2>Task History</h2>
+        <table id="taskHistoryTable" aria-describedby="taskHistorySection">
+            <thead>
+                <tr>
+                    <th>Task ID</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Date Requested</th>
+                    <th>Location</th>
+                    <th>Performer Name</th>
+                    <th>Performer Number</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Task rows will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+// Logout button clears localStorage and redirects to login page
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('clientUser');
+    window.location.href = 'client_login.html';
+});
+
+window.onload = function() {
+    const loggedInUser = localStorage.getItem('clientUser');
+    if (!loggedInUser) {
+        alert('You must be logged in to view this page.');
+        window.location.href = 'client_login.html';
+        return;
+    }
+
+    const user = JSON.parse(loggedInUser);
+    const phone = user.phone;
+    const userId = user.userId;
+
+    let taskPerformers = [];
+
+    // Fetch task performers data
+    fetch('http://localhost:3001/task-performers')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to fetch task performers');
+            }
+            return response.json();
+        })
+        .then(data => {
+            taskPerformers = data;
+            loadClientData();
+        })
+        .catch(error => {
+            console.error('Error fetching task performers:', error);
+            loadClientData(); // Proceed even if performers fetch fails
+        });
+
+    function loadClientData() {
+        // Fetch client details
+        fetch(`http://localhost:3001/clients?phone=${encodeURIComponent(phone)}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to fetch client details');
+                }
+                return response.json();
+            })
+            .then(clientData => {
+                document.getElementById('clientName').textContent = clientData.name || '';
+                document.getElementById('clientEmail').textContent = clientData.email || '';
+                document.getElementById('clientPhone').textContent = clientData.phone || '';
+            })
+            .catch(error => {
+                console.error('Error fetching client details:', error);
+            });
+
+        // Fetch client tasks
+        fetch(`http://localhost:3001/client-tasks?clientId=${userId}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to fetch client tasks');
+                }
+                return response.json();
+            })
+            .then(tasks => {
+                const taskHistoryBody = document.querySelector('#taskHistoryTable tbody');
+                const pendingTasksBody = document.querySelector('#pendingTasksTable tbody');
+                const acceptedTasksBody = document.querySelector('#acceptedTasksTable tbody');
+
+                taskHistoryBody.innerHTML = '';
+                pendingTasksBody.innerHTML = '';
+                acceptedTasksBody.innerHTML = '';
+
+                if (tasks.length === 0) {
+                    const noTasksRow = document.createElement('tr');
+                    noTasksRow.innerHTML = `<td colspan="7">No tasks found.</td>`;
+                    taskHistoryBody.appendChild(noTasksRow);
+                    pendingTasksBody.appendChild(noTasksRow.cloneNode(true));
+                    acceptedTasksBody.appendChild(noTasksRow.cloneNode(true));
+                    return;
+                }
+
+                tasks.forEach(task => {
+                    const row = document.createElement('tr');
+
+                    // Find performer info if acceptedProvider exists
+                    let performerName = '';
+                    let performerPhone = '';
+                    if (task.acceptedProvider) {
+                        const performer = taskPerformers.find(p => p.id === task.acceptedProvider);
+                        if (performer) {
+                            performerName = performer.name || '';
+                            performerPhone = performer.phone || '';
+                        }
+                    }
+
+                    row.innerHTML = `
+                        <td>${task.id || ''}</td>
+                        <td>${task.text || ''}</td>
+                        <td class="${getStatusClass(task.status)}">${task.status || 'Unknown'}</td>
+                        <td>${task.dateRequested || ''}</td>
+                        <td>${task.location && task.location.lat !== undefined && task.location.lon !== undefined ? `Lat: ${task.location.lat.toFixed(4)}, Lon: ${task.location.lon.toFixed(4)}` : 'N/A'}</td>
+                        <td>${performerName}</td>
+                        <td>${performerPhone}</td>
+                    `;
+                    taskHistoryBody.appendChild(row);
+
+                    if (task.status && task.status.toLowerCase() === 'pending') {
+                        const pendingRow = row.cloneNode(true);
+                        pendingTasksBody.appendChild(pendingRow);
+                    } else if (task.status && (task.status.toLowerCase() === 'accepted' || task.status.toLowerCase() === 'confirmed')) {
+                        const acceptedRow = row.cloneNode(true);
+                        acceptedTasksBody.appendChild(acceptedRow);
+                    }
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching client tasks:', error);
+            });
+    }
+
+};
+
+function getStatusClass(status) {
+    if (!status) return 'status-other';
+    switch (status.toLowerCase()) {
+        case 'pending':
+            return 'status-pending';
+        case 'completed':
+            return 'status-completed';
+        default:
+            return 'status-other';
+    }
+}
+    </script>
+</body>
+</html>

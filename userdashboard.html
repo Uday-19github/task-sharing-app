@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>User Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f4f4f4;
+        }
+        .profile-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px #ccc;
+        }
+        h1 {
+            text-align: center;
+            color: #2577fd;
+        }
+        .profile-item {
+            margin: 10px 0;
+            font-size: 18px;
+        }
+        .label {
+            font-weight: bold;
+        }
+        .toggle-container {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+        }
+        /* Switch styling */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-left: 10px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2577fd;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        .status-text {
+            margin-left: 10px;
+            font-weight: normal;
+            color: green;
+        }
+        .status-text.off {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <h1>User Profile</h1>
+        <div class="profile-item"><span class="label">Name:</span> <span id="userName"></span></div>
+        <div class="profile-item"><span class="label">Phone Number:</span> <span id="userPhone"></span></div>
+
+        <div class="toggle-container">
+            <label class="switch">
+                <input type="checkbox" id="availabilityToggle" />
+                <span class="slider"></span>
+            </label>
+            <label for="availabilityToggle" class="toggle-label">Available</label>
+            <span id="statusText" class="status-text">Off</span>
+        </div>
+    </div>
+
+    <div class="profile-container" style="margin-top: 20px;">
+        <h2>User Location</h2>
+        <p id="locationStatus">Fetching location...</p>
+        <p id="locationCoords"></p>
+    </div>
+
+    <button id="logoutBtn" style="display: block; margin: 20px auto; padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #2577fd; color: white; border: none; border-radius: 5px;">Logout</button>
+
+    <script>
+// Read user info from localStorage
+const userData = localStorage.getItem('taskPerformerUser');
+if (userData) {
+    const user = JSON.parse(userData);
+    document.getElementById('userName').textContent = user.name || '';
+    document.getElementById('userPhone').textContent = user.phone || '';
+} else {
+    // If no user data found, redirect to register page
+    window.location.href = 'register.html';
+}
+
+        // Availability toggle logic
+        const toggle = document.getElementById('availabilityToggle');
+        const statusText = document.getElementById('statusText');
+
+        // Load saved availability state from localStorage
+        const savedAvailability = localStorage.getItem('userAvailability');
+        if (savedAvailability === 'on') {
+            toggle.checked = true;
+            statusText.textContent = 'On';
+            statusText.classList.remove('off');
+        } else {
+            toggle.checked = false;
+            statusText.textContent = 'Off';
+            statusText.classList.add('off');
+        }
+
+        // Update availability state on toggle change
+        toggle.addEventListener('change', () => {
+            if (toggle.checked) {
+                statusText.textContent = 'On';
+                statusText.classList.remove('off');
+                localStorage.setItem('userAvailability', 'on');
+            } else {
+                statusText.textContent = 'Off';
+                statusText.classList.add('off');
+                localStorage.setItem('userAvailability', 'off');
+            }
+        });
+
+        // Geolocation logic
+        const locationStatus = document.getElementById('locationStatus');
+        const locationCoords = document.getElementById('locationCoords');
+
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    locationStatus.textContent = "Location found:";
+                    locationCoords.textContent = `Latitude: ${position.coords.latitude.toFixed(6)}, Longitude: ${position.coords.longitude.toFixed(6)}`;
+                },
+                (error) => {
+                    locationStatus.textContent = `Error getting location: ${error.message}`;
+                    locationCoords.textContent = "";
+                }
+            );
+        } else {
+            locationStatus.textContent = "Geolocation is not supported by your browser.";
+            locationCoords.textContent = "";
+        }
+
+        // Logout button logic
+        const logoutBtn = document.getElementById('logoutBtn');
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('loggedInUser');
+            localStorage.removeItem('userAvailability');
+            window.location.href = 'register.html';
+        });
+    </script>
+
+    <div class="profile-container" style="margin-top: 20px;">
+        <h2>Notifications</h2>
+        <ul id="notificationsList" style="list-style-type: none; padding-left: 0;"></ul>
+    </div>
+
+    <div class="profile-container" style="margin-top: 20px;">
+        <h2>Tasks You Are Interested In</h2>
+        <div id="interestedTasksList"></div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js" integrity="sha384-Xx6Xq6Q6Xq6Q6Xq6Q6Xq6Q6Xq6Q6Xq6Q6Xq6Q6Xq6Q6Xq6Q6Xq6Q6Xq6Q6Xq6Q6Xq6" crossorigin="anonymous"></script>
+    <script>
+        const socket = io('http://localhost:3001');
+
+        // Register user socket on connection
+socket.on('connect', () => {
+    const userData = localStorage.getItem('taskPerformerUser');
+    if (userData) {
+        const user = JSON.parse(userData);
+        socket.emit('registerUser', user.userId);
+        loadInterestedTasks(user.userId);
+    }
+});
+
+        // Listen for task notifications
+        socket.on('taskNotification', (data) => {
+            const notificationsList = document.getElementById('notificationsList');
+            const li = document.createElement('li');
+            li.textContent = data.message;
+            notificationsList.appendChild(li);
+
+            // Reload task list to show new tasks
+            const userData = localStorage.getItem('loggedInUser');
+            if (userData) {
+                const user = JSON.parse(userData);
+                loadInterestedTasks(user.id);
+            }
+        });
+
+        // Listen for task accepted notifications
+        socket.on('taskAccepted', (data) => {
+            alert(data.message);
+            const userData = localStorage.getItem('loggedInUser');
+            if (userData) {
+                const user = JSON.parse(userData);
+                loadInterestedTasks(user.id);
+            }
+        });
+
+        // Listen for task confirmed notifications
+        socket.on('taskConfirmed', (data) => {
+            alert(data.message);
+            const userData = localStorage.getItem('loggedInUser');
+            if (userData) {
+                const user = JSON.parse(userData);
+                loadInterestedTasks(user.id);
+            }
+        });
+
+        // Load tasks the provider is interested in or accepted
+function loadInterestedTasks(userId) {
+    fetch(`http://localhost:3001/tasks?userId=${userId}&role=provider`)
+    .then(response => response.json())
+    .then(tasks => {
+        const container = document.getElementById('interestedTasksList');
+        container.innerHTML = '';
+        if (tasks.length === 0) {
+            container.textContent = 'No tasks found.';
+            return;
+        }
+        tasks.forEach(task => {
+            const taskDiv = document.createElement('div');
+            taskDiv.style.border = '1px solid #ccc';
+            taskDiv.style.padding = '10px';
+            taskDiv.style.marginBottom = '10px';
+            taskDiv.style.backgroundColor = '#fff';
+
+            const taskText = document.createElement('div');
+            taskText.textContent = `Task: ${task.text}`;
+            taskDiv.appendChild(taskText);
+
+            const statusText = document.createElement('div');
+            let status = 'Interested';
+            if (task.acceptedProvider === userId) {
+                status = 'Accepted';
+            }
+            if (task.confirmedProvider === userId) {
+                status = 'Confirmed';
+            }
+            statusText.textContent = `Status: ${status}`;
+            taskDiv.appendChild(statusText);
+
+            if (task.acceptedProvider !== userId && !task.confirmedProvider) {
+                const acceptBtn = document.createElement('button');
+                acceptBtn.textContent = 'Accept Task';
+                acceptBtn.onclick = () => {
+                    fetch(`http://localhost:3001/tasks/${task.id}/accept`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ providerId: userId })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert(data.message);
+                        loadInterestedTasks(userId);
+                    })
+                    .catch(error => {
+                        console.error('Error accepting task:', error);
+                    });
+                };
+                taskDiv.appendChild(acceptBtn);
+
+                // Add Decline button
+                const declineBtn = document.createElement('button');
+                declineBtn.textContent = 'Decline Task';
+                declineBtn.style.marginLeft = '10px';
+                declineBtn.onclick = () => {
+                    fetch(`http://localhost:3001/tasks/${task.id}/decline`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ providerId: userId })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        alert(data.message);
+                        loadInterestedTasks(userId);
+                    })
+                    .catch(error => {
+                        console.error('Error declining task:', error);
+                    });
+                };
+                taskDiv.appendChild(declineBtn);
+            }
+
+            container.appendChild(taskDiv);
+        });
+    })
+    .catch(error => {
+        console.error('Error loading tasks:', error);
+    });
+}
+
+        // Update availability on toggle change and notify backend
+        const toggle = document.getElementById('availabilityToggle');
+        toggle.addEventListener('change', () => {
+            const userData = localStorage.getItem('loggedInUser');
+            if (!userData) return;
+            const user = JSON.parse(userData);
+            const available = toggle.checked;
+
+            fetch('http://localhost:3001/update-availability', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: user.id, available: available })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Availability updated:', data);
+            })
+            .catch(error => {
+                console.error('Error updating availability:', error);
+            });
+        });
+    </script>
+</body>
+</html>

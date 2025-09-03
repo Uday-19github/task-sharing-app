@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "name": "naveena",
+    "phone": "9490973567",
+    "password": "22222",
+    "role": "client",
+    "available": false,
+    "location": null
+  },
+  {
+    "id": 2,
+    "name": "aneesh",
+    "phone": "9999900000",
+    "password": "00000",
+    "role": "client",
+    "available": false,
+    "location": null
+  }
+]
